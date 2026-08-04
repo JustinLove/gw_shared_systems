@@ -3,9 +3,8 @@ define([
   '/mods/gw_shared_systems/shared_systems.js',
   '/mods/gw_shared_systems/map_packs.js',
   '/mods/gw_shared_systems/template_builder.js',
-  '/main/shared/js/premade_systems.js',
   '/mods/gw_shared_systems/user_systems.js',
-], function (sharedSystems, mapPacks, generateFromTemplate, premade, user) {
+], function (sharedSystems, mapPacks, generateFromTemplate, user) {
   /*
   requireGW(['main/game/galactic_war/shared/js/systems/titans-normal'], function(temp) {
     temp.forEach(function(set) {
@@ -94,8 +93,6 @@ define([
     return system;
   }
 
-  premade.forEach(fixupPlanetConfig)
-
   var loadSelectedSources = function(choices) {
     var systemsLoaded = $.Deferred()
 
@@ -177,18 +174,38 @@ define([
     };
   };
 
+  var premadeProgress = ko.observable('')
+  var premadeLoaded
+
+  var loadPremade = function() {
+    if (premadeLoaded) return premadeLoaded
+    premadeLoaded = $.Deferred()
+
+    var haveSystems = function(systems) {
+      systems.forEach(fixupPlanetConfig)
+      premadeProgress(systems.length.toString() + countMultiplanet(systems))
+      premadeLoaded.resolve(systems)
+    }
+
+    // main.js loads default_systems.json into memory at startup; fall back to
+    // the file itself in case it hasn't.
+    api.memory.load('default_systems').then(function(systems) {
+      if (systems && systems.length) return haveSystems(systems)
+      $.getJSON('coui://ui/main/shared/default_systems.json')
+        .then(haveSystems, function() {premadeLoaded.reject()})
+    })
+
+    return premadeLoaded
+  }
+
   var userProgress = ko.observable('')
   var baseOptions = [
     {
       name: 'Uber',
       remote: false,
-      progress: ko.observable(premade.length.toString() + countMultiplanet(premade)),
+      progress: premadeProgress,
       loading: ko.observable(false),
-      load: function() {
-        var promise = $.Deferred()
-        promise.resolve(premade)
-        return promise
-      },
+      load: loadPremade,
     },
     {
       name: 'My Systems',
