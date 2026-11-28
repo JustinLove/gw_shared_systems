@@ -72,12 +72,20 @@ define([
         requested[arrayItem] = true;
         counter++
         var fileName = fileArray[arrayItem];
-        $.getJSON(fileName).then(function(data) {
+        $.ajax({
+          url: fileName,
+          dataType: 'json',
+          timeout: 15000,
+        }).then(function(data) {
           systems.push(data);
           done()
         }, function(xhr, err, ex) {
           if (xhr.status == 404) {
-            $.getJSON(fileName.toLowerCase()).then(function(data) {
+            $.ajax({
+              url:fileName.toLowerCase(),
+              dataType: 'json',
+              timeout: 15000,
+            }).then(function(data) {
               systems.push(data);
             }).always(done)
           } else {

@@ -1,10 +1,9 @@
 // !LOCNS:galactic_war
 define([
-  '/mods/gw_shared_systems/shared_systems.js',
   '/mods/gw_shared_systems/map_packs.js',
   '/mods/gw_shared_systems/template_builder.js',
   '/mods/gw_shared_systems/user_systems.js',
-], function (sharedSystems, mapPacks, generateFromTemplate, user) {
+], function (mapPacks, generateFromTemplate, user) {
   /*
   requireGW(['main/game/galactic_war/shared/js/systems/titans-normal'], function(temp) {
     temp.forEach(function(set) {
@@ -191,7 +190,11 @@ define([
     // the file itself in case it hasn't.
     api.memory.load('default_systems').then(function(systems) {
       if (systems && systems.length) return haveSystems(systems)
-      $.getJSON('coui://ui/main/shared/default_systems.json')
+      $.ajax({
+        url: 'coui://ui/main/shared/default_systems.json',
+        dataType: 'json',
+        timeout: 15000,
+      })
         .then(haveSystems, function() {premadeLoaded.reject()})
     })
 
@@ -224,21 +227,6 @@ define([
     if (optionsPromise) return optionsPromise
 
     var options = _.cloneDeep(baseOptions)
-    //var serverPromise = $.Deferred(); serverPromise.resolve(true)
-    var serverPromise = sharedSystems.getServerList().then(function(servers) {
-      servers.forEach(function(server) {
-        var progress = ko.observable('')
-        options.push({
-          name: server.name,
-          remote: true,
-          progress: progress,
-          loading: ko.observable(false),
-          load: function() {
-            return sharedSystems.loadSystems(server.search_url, 200, progress)
-          },
-        })
-      })
-    })
 
     var packPromise = mapPacks.mapPackList().then(function(packs) {
       Object.keys(packs).forEach(function(name) {
@@ -255,7 +243,7 @@ define([
       })
     })
 
-    optionsPromise = $.when(serverPromise, packPromise).then(function() {
+    optionsPromise = packPromise.then(function() {
       return options
     })
     return optionsPromise

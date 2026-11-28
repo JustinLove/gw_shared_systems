@@ -1,10 +1,10 @@
 {
   "author": "wondible",
-  "build": "116400",
+  "build": "124731",
   "category": ["gw", "titans"],
   "context": "client",
-  "date": "2023/01/08",
-  "description": "Uses System Sharing and map packs to populate new Galactic Wars.",
+  "date": "2026/11/28",
+  "description": "Use map packs to populate new Galactic Wars.",
   "display_name": "Shared Systems for galactic war",
   "forum": "https://forums.uberent.com/threads/rel-gw-shared-systems.71533/",
   "icon": "http://wondible.com/pa/icons/gw_shared_systems.png",
@@ -17,6 +17,6 @@
     ]
   },
   "signature": "not yet implemented",
-  "version": "1.2.5"
+  "version": "1.3.0"
 }
 

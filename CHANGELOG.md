@@ -1,5 +1,11 @@
 # Shared Systems for galactic war
 
+## 1.3.0
+
+- Remove Shared Systems; servers are no longer available.
+- Switch from premade to default systems files. (Thanks Quitch)
+- Add timeouts to ajax calls. (Thanks Quitch for the report)
+
 ## 1.2.5
 
 - Rework system loading to better support map packs with asynchronous loading of system lists
